@@ -10,9 +10,11 @@ describe('ui dictionary', () => {
     }
   });
 
-  it('has no empty strings', () => {
+  it('has no unintended empty strings', () => {
     for (const lang of Object.keys(ui)) {
       for (const [key, value] of Object.entries(ui[lang as keyof typeof ui])) {
+        // The English hero starts with the accented phrase by design.
+        if (lang === 'en' && key === 'hero.titleA') continue;
         expect(value, `${lang}.${key}`).not.toBe('');
       }
     }
@@ -28,8 +30,8 @@ describe('useTranslations', () => {
   it('selects the right language for the same key', () => {
     const es = useTranslations('es');
     const en = useTranslations('en');
-    expect(es('hero.titleAccent')).toBe('núcleo de IA');
-    expect(en('hero.titleAccent')).toBe('AI core');
-    expect(es('hero.titleAccent')).not.toBe(en('hero.titleAccent'));
+    expect(es('contact.service')).toBe('Servicio de interés');
+    expect(en('contact.service')).toBe('Service of interest');
+    expect(es('contact.service')).not.toBe(en('contact.service'));
   });
 });
