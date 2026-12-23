@@ -1,34 +1,62 @@
 ---
 import type { Lang } from '../i18n/ui';
 import { useTranslations } from '../i18n/utils';
+import { services } from '../content/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xqeozqev';
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim();
+const fieldClass = 'w-full rounded-md border border-gray-700 bg-bg p-3 text-sm text-white placeholder:text-gray-500 focus:border-accent focus:outline-none';
+const labelClass = 'mb-1.5 block text-sm font-medium text-gray-300';
 ---
 <section id="contact" class="border-t border-[var(--color-line-accent)] bg-accent/[0.03]">
   <div class="mx-auto max-w-5xl px-5 py-20">
     <p class="font-mono text-xs text-accent">{t('contact.kicker')}</p>
     <h2 class="mt-1 text-2xl font-bold tracking-tight text-white md:text-3xl">{t('contact.title')}</h2>
+    <p class="mt-3 max-w-xl text-sm text-gray-400">{t('contact.intro')}</p>
     <form action={FORMSPREE_ENDPOINT} method="POST" class="mt-8 max-w-xl">
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <input
-          required name="name" type="text" placeholder={t('contact.name')} aria-label={t('contact.name')}
-          class="rounded-md border border-gray-700 bg-transparent p-3 text-sm text-white placeholder:text-gray-500 focus:border-accent focus:outline-none"
-        />
-        <input
-          required name="email" type="email" placeholder={t('contact.email')} aria-label={t('contact.email')}
-          class="rounded-md border border-gray-700 bg-transparent p-3 text-sm text-white placeholder:text-gray-500 focus:border-accent focus:outline-none"
-        />
+      <div class="hidden" aria-hidden="true">
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
       </div>
-      <textarea
-        required name="message" rows="4" placeholder={t('contact.message')} aria-label={t('contact.message')}
-        class="mt-3 w-full rounded-md border border-gray-700 bg-transparent p-3 text-sm text-white placeholder:text-gray-500 focus:border-accent focus:outline-none"
-      ></textarea>
-      <button
-        type="submit"
-        class="shadow-glow mt-4 rounded-md bg-accent px-5 py-3 font-mono text-sm font-bold text-black hover:bg-accent-soft"
-      >
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label for="contact-name" class={labelClass}>{t('contact.name')}</label>
+          <input id="contact-name" required name="name" type="text" autocomplete="name" maxlength="120" class={fieldClass} />
+        </div>
+        <div>
+          <label for="contact-email" class={labelClass}>{t('contact.email')}</label>
+          <input id="contact-email" required name="email" type="email" autocomplete="email" maxlength="254" class={fieldClass} />
+        </div>
+        <div>
+          <label for="contact-company" class={labelClass}>{t('contact.company')}</label>
+          <input id="contact-company" required name="company" type="text" autocomplete="organization" maxlength="160" placeholder={t('contact.companyPlaceholder')} class={fieldClass} />
+        </div>
+        <div>
+          <label for="contact-service" class={labelClass}>{t('contact.service')}</label>
+          <select id="contact-service" required name="service" class={fieldClass}>
+            <option value="" disabled selected>{t('contact.selectService')}</option>
+            {services.map((service) => <option value={service.tag}>{service[lang].title}</option>)}
+            <option value="consulting">{t('contact.consulting')}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <label for="contact-message" class={labelClass}>{t('contact.message')}</label>
+        <textarea id="contact-message" required name="message" rows="5" minlength="30" maxlength="3000" placeholder={t('contact.messagePlaceholder')} aria-describedby="contact-message-hint" class={fieldClass}></textarea>
+        <p id="contact-message-hint" class="mt-1 text-xs text-gray-400">{t('contact.messageHint')}</p>
+      </div>
+
+      {turnstileSiteKey && (
+        <div class="mt-4">
+          <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="dark" data-language={lang} data-size="compact"></div>
+          <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+        </div>
+      )}
+
+      <button type="submit" class="shadow-glow mt-4 rounded-md bg-accent px-5 py-3 font-mono text-sm font-bold text-black hover:bg-accent-soft">
         {t('contact.send')} →
       </button>
     </form>
